@@ -33,6 +33,8 @@ public class ModConfig {
 
     public boolean noFog = true;
 
+    public boolean weatherBlocker = true;
+
     public boolean disableViewBobbing = true;
     public boolean disableDistortionEffects = true;
     public boolean disableFovEffects = true;

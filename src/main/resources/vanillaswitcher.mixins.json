@@ -5,13 +5,15 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "MixinParticleEngine",
-    "MixinLightTexture",
+    "MixinLightmapRenderStateExtractor",
     "HudAccessor",
     "MixinFogRenderer",
-    "MixinItemInHandRenderer",
+    "MixinFirstPersonHandsAndItemsRenderer",
     "MixinScreenEffectRenderer",
     "MixinTotemPopSize",
-    "MixinTotemPopPosition"
+    "MixinItemActivation",
+    "MixinLocalPlayer",
+    "MixinWeatherEffectRenderer"
   ],
   "injectors": {
     "defaultRequire": 0

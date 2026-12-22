@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public final class AlertToast {
-
     private static final long VISIBLE_MS = 1400L;
     private static final long FADE_MS = 450L;
 

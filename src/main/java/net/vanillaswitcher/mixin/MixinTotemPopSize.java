@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 @Mixin(ScreenEffectRenderer.class)
 public class MixinTotemPopSize {
     @ModifyArgs(
-            method = "renderItemActivationAnimation",
+            method = {"renderItemActivationAnimation", "submitItemActivationAnimation"},
             at = @At(
                     value = "INVOKE",
                     target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V"
@@ -21,9 +21,10 @@ public class MixinTotemPopSize {
             return;
         }
 
-        float scale = 0.8F * VanillaSwitcherClient.totemPopScale();
-        args.set(0, scale);
-        args.set(1, scale);
-        args.set(2, scale);
+        float scale = VanillaSwitcherClient.totemPopScale();
+        for (int i = 0; i < 3; i++) {
+            float original = args.get(i);
+            args.set(i, original * scale);
+        }
     }
 }
