@@ -17,7 +17,7 @@ import net.vanillaswitcher.VanillaSwitcherClient.BindTarget;
 import net.vanillaswitcher.config.ModConfig;
 import net.vanillaswitcher.lang.Language;
 import net.vanillaswitcher.lang.Text;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLScancode;
 
 import java.util.List;
 import java.util.Locale;
@@ -60,7 +60,7 @@ public class ConfigScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (VanillaSwitcherClient.isListeningForBind()) {
-            int key = event.key() == GLFW.GLFW_KEY_ESCAPE ? -1 : event.key();
+            int key = event.key() == SDLScancode.SDL_SCANCODE_ESCAPE ? -1 : event.key();
             VanillaSwitcherClient.captureBindKey(key);
             list.refreshBindLabels();
             return true;
@@ -76,14 +76,14 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         if (rebuildPending) {
             rebuildPending = false;
             list.rebuild();
             doneButton.setMessage(Component.literal(Text.DONE.in(language())));
         }
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, Component.literal(Text.TITLE.in(language())), this.width / 2, 12, 0xFFFFFFFF);
     }
 
@@ -129,7 +129,10 @@ public class ConfigScreen extends Screen {
                     Text.FIRE_SHIELD_OFFSETS, () -> cfg.applyOffsets, v -> cfg.applyOffsets = v,
                     Text.ARMOR_HUD, () -> cfg.showArmorHud, v -> cfg.showArmorHud = v
             );
-            addToggle(Text.SMOOTH_LIGHTING_SWITCH, () -> cfg.smoothLightingSwitch, v -> cfg.smoothLightingSwitch = v);
+            addPairedToggles(
+                    Text.SMOOTH_LIGHTING_SWITCH, () -> cfg.smoothLightingSwitch, v -> cfg.smoothLightingSwitch = v,
+                    Text.WEATHER_BLOCKER, () -> cfg.weatherBlocker, v -> cfg.weatherBlocker = v
+            );
 
             addSectionHeader(Text.SECTION_ACCESSIBILITY);
             addPairedToggles(
@@ -256,7 +259,9 @@ public class ConfigScreen extends Screen {
         }
 
         private void addOption(OptionInstance<?> option) {
-            addEntry(new WidgetEntry(option.createButton(minecraft.options, 0, 0, ROW_WIDTH)));
+            AbstractWidget widget = option.createButton(minecraft.options);
+            widget.setWidth(ROW_WIDTH);
+            addEntry(new WidgetEntry(widget));
         }
 
         private void addSectionHeader(Text label) {
@@ -313,11 +318,10 @@ public class ConfigScreen extends Screen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                       boolean hovered, float partialTick) {
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
                 int x = getContentXMiddle() - widget.getWidth() / 2;
                 widget.setPosition(x, getContentY());
-                widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                widget.extractRenderState(graphics);
             }
 
             @Override
@@ -341,14 +345,13 @@ public class ConfigScreen extends Screen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                       boolean hovered, float partialTick) {
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
                 int rowLeft = getContentXMiddle() - ROW_WIDTH / 2;
                 int y = getContentY();
                 left.setPosition(rowLeft, y);
-                left.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                left.extractRenderState(graphics);
                 right.setPosition(rowLeft + ROW_WIDTH - right.getWidth(), y);
-                right.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                right.extractRenderState(graphics);
             }
 
             @Override
@@ -374,8 +377,7 @@ public class ConfigScreen extends Screen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                       boolean hovered, float partialTick) {
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
                 int left = getContentXMiddle() - ROW_WIDTH / 2;
                 int y = getContentY() + BUTTON_HEIGHT - TEXT_HEIGHT;
                 graphics.text(font, label, left, y, 0xFFFFFFFF, false);

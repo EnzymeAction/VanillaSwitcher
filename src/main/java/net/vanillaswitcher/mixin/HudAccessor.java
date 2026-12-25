@@ -7,7 +7,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(Hud.class)
 public interface HudAccessor {
-
     @Accessor("HOTBAR_SPRITE")
     static Identifier vs$hotbarSprite() {
         throw new UnsupportedOperationException("Mixin not applied");

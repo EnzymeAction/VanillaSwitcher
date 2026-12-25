@@ -3,6 +3,7 @@ package net.vanillaswitcher;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
@@ -16,7 +17,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLKeyboard;
+import org.lwjgl.sdl.SDLScancode;
 
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
@@ -56,6 +58,8 @@ public class VanillaSwitcherClient implements ClientModInitializer {
     public void onInitializeClient() {
         config = ModConfig.load();
 
+        ClientLifecycleEvents.CLIENT_STARTED.register(VanillaSwitcherClient::resetAccessibilityToDefaults);
+
         ClientTickEvents.END_CLIENT_TICK.register(VanillaSwitcherClient::onClientTick);
 
         HudElementRegistry.attachElementAfter(
@@ -77,6 +81,15 @@ public class VanillaSwitcherClient implements ClientModInitializer {
                         })));
     }
 
+    private static void resetAccessibilityToDefaults(Minecraft mc) {
+        mc.options.bobView().set(true);
+        mc.options.screenEffectScale().set(1.0);
+        mc.options.fovEffectScale().set(1.0);
+        mc.options.darknessEffectScale().set(1.0);
+        mc.options.damageTiltStrength().set(1.0);
+        mc.options.save();
+    }
+
     private static void openConfigScreen() {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> mc.gui.setScreen(new ConfigScreen(mc.gui.screen())));
@@ -93,8 +106,8 @@ public class VanillaSwitcherClient implements ClientModInitializer {
     }
 
     private static void pollBinds(Minecraft mc) {
-        boolean activateDown = isBindDown(mc, config.bindKeyCode);
-        boolean menuDown = isBindDown(mc, config.menuBindKeyCode);
+        boolean activateDown = isBindDown(config.bindKeyCode);
+        boolean menuDown = isBindDown(config.menuBindKeyCode);
 
         if (mc.gui.screen() == null && listeningFor == null) {
             if (activateDown && !activateWasDown) {
@@ -109,8 +122,8 @@ public class VanillaSwitcherClient implements ClientModInitializer {
         menuWasDown = menuDown;
     }
 
-    private static boolean isBindDown(Minecraft mc, int keyCode) {
-        return keyCode != -1 && InputConstants.isKeyDown(mc.getWindow(), keyCode);
+    private static boolean isBindDown(int keyCode) {
+        return keyCode != -1 && InputConstants.isKeyDown(keyCode);
     }
 
     public static void setListeningFor(BindTarget target) {
@@ -125,7 +138,7 @@ public class VanillaSwitcherClient implements ClientModInitializer {
         return listeningFor != null;
     }
 
-    public static void captureBindKey(int glfwKeyCode) {
+    public static void captureBindKey(int keyCode) {
         BindTarget target = listeningFor;
         listeningFor = null;
         if (target == null) {
@@ -133,13 +146,13 @@ public class VanillaSwitcherClient implements ClientModInitializer {
         }
 
         if (target == BindTarget.ACTIVATE) {
-            config.bindKeyCode = glfwKeyCode;
-            if (glfwKeyCode != -1 && config.menuBindKeyCode == glfwKeyCode) {
+            config.bindKeyCode = keyCode;
+            if (keyCode != -1 && config.menuBindKeyCode == keyCode) {
                 config.menuBindKeyCode = -1;
             }
         } else {
-            config.menuBindKeyCode = glfwKeyCode;
-            if (glfwKeyCode != -1 && config.bindKeyCode == glfwKeyCode) {
+            config.menuBindKeyCode = keyCode;
+            if (keyCode != -1 && config.bindKeyCode == keyCode) {
                 config.bindKeyCode = -1;
             }
         }
@@ -154,37 +167,44 @@ public class VanillaSwitcherClient implements ClientModInitializer {
         if (keyCode == -1) {
             return Text.NOT_BOUND.in(config.language);
         }
-        String name = GLFW.glfwGetKeyName(keyCode, 0);
-        if (name != null) {
+        if (keyCode >= SDLScancode.SDL_SCANCODE_F1 && keyCode <= SDLScancode.SDL_SCANCODE_F12) {
+            return "F" + (keyCode - SDLScancode.SDL_SCANCODE_F1 + 1);
+        }
+        if (keyCode >= SDLScancode.SDL_SCANCODE_F13 && keyCode <= SDLScancode.SDL_SCANCODE_F24) {
+            return "F" + (keyCode - SDLScancode.SDL_SCANCODE_F13 + 13);
+        }
+        String special = switch (keyCode) {
+            case SDLScancode.SDL_SCANCODE_LSHIFT -> "LEFT SHIFT";
+            case SDLScancode.SDL_SCANCODE_RSHIFT -> "RIGHT SHIFT";
+            case SDLScancode.SDL_SCANCODE_LCTRL -> "LEFT CTRL";
+            case SDLScancode.SDL_SCANCODE_RCTRL -> "RIGHT CTRL";
+            case SDLScancode.SDL_SCANCODE_LALT -> "LEFT ALT";
+            case SDLScancode.SDL_SCANCODE_RALT -> "RIGHT ALT";
+            case SDLScancode.SDL_SCANCODE_SPACE -> "SPACE";
+            case SDLScancode.SDL_SCANCODE_TAB -> "TAB";
+            case SDLScancode.SDL_SCANCODE_RETURN -> "ENTER";
+            case SDLScancode.SDL_SCANCODE_BACKSPACE -> "BACKSPACE";
+            case SDLScancode.SDL_SCANCODE_CAPSLOCK -> "CAPS LOCK";
+            case SDLScancode.SDL_SCANCODE_INSERT -> "INSERT";
+            case SDLScancode.SDL_SCANCODE_DELETE -> "DELETE";
+            case SDLScancode.SDL_SCANCODE_HOME -> "HOME";
+            case SDLScancode.SDL_SCANCODE_END -> "END";
+            case SDLScancode.SDL_SCANCODE_PAGEUP -> "PAGE UP";
+            case SDLScancode.SDL_SCANCODE_PAGEDOWN -> "PAGE DOWN";
+            case SDLScancode.SDL_SCANCODE_UP -> "UP";
+            case SDLScancode.SDL_SCANCODE_DOWN -> "DOWN";
+            case SDLScancode.SDL_SCANCODE_LEFT -> "LEFT";
+            case SDLScancode.SDL_SCANCODE_RIGHT -> "RIGHT";
+            default -> null;
+        };
+        if (special != null) {
+            return special;
+        }
+        String name = SDLKeyboard.SDL_GetScancodeName(keyCode);
+        if (name != null && !name.isEmpty()) {
             return name.toUpperCase();
         }
-        if (keyCode >= GLFW.GLFW_KEY_F1 && keyCode <= GLFW.GLFW_KEY_F25) {
-            return "F" + (keyCode - GLFW.GLFW_KEY_F1 + 1);
-        }
-        return switch (keyCode) {
-            case GLFW.GLFW_KEY_LEFT_SHIFT -> "LEFT SHIFT";
-            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "RIGHT SHIFT";
-            case GLFW.GLFW_KEY_LEFT_CONTROL -> "LEFT CTRL";
-            case GLFW.GLFW_KEY_RIGHT_CONTROL -> "RIGHT CTRL";
-            case GLFW.GLFW_KEY_LEFT_ALT -> "LEFT ALT";
-            case GLFW.GLFW_KEY_RIGHT_ALT -> "RIGHT ALT";
-            case GLFW.GLFW_KEY_SPACE -> "SPACE";
-            case GLFW.GLFW_KEY_TAB -> "TAB";
-            case GLFW.GLFW_KEY_ENTER -> "ENTER";
-            case GLFW.GLFW_KEY_BACKSPACE -> "BACKSPACE";
-            case GLFW.GLFW_KEY_CAPS_LOCK -> "CAPS LOCK";
-            case GLFW.GLFW_KEY_INSERT -> "INSERT";
-            case GLFW.GLFW_KEY_DELETE -> "DELETE";
-            case GLFW.GLFW_KEY_HOME -> "HOME";
-            case GLFW.GLFW_KEY_END -> "END";
-            case GLFW.GLFW_KEY_PAGE_UP -> "PAGE UP";
-            case GLFW.GLFW_KEY_PAGE_DOWN -> "PAGE DOWN";
-            case GLFW.GLFW_KEY_UP -> "UP";
-            case GLFW.GLFW_KEY_DOWN -> "DOWN";
-            case GLFW.GLFW_KEY_LEFT -> "LEFT";
-            case GLFW.GLFW_KEY_RIGHT -> "RIGHT";
-            default -> "KEY " + keyCode;
-        };
+        return "KEY " + keyCode;
     }
 
     public static void toggle() {
@@ -223,7 +243,7 @@ public class VanillaSwitcherClient implements ClientModInitializer {
         return null;
     }
 
-    private static void renderArmorHud(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker deltaTracker) {
+    private static void renderArmorHud(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.gui.hud.isHidden()) {
             return;
@@ -234,7 +254,7 @@ public class VanillaSwitcherClient implements ClientModInitializer {
         }
     }
 
-    private static void renderToast(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker deltaTracker) {
+    private static void renderToast(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.gui.hud.isHidden()) {
             return;
@@ -371,6 +391,10 @@ public class VanillaSwitcherClient implements ClientModInitializer {
 
     public static boolean shouldDisableParticles() {
         return active && config.disableParticles;
+    }
+
+    public static boolean shouldHideWeather() {
+        return active && config.weatherBlocker;
     }
 
     public static float fireOffset() {

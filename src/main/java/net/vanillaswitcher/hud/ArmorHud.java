@@ -4,7 +4,7 @@ import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class ArmorHud {
-
     private static final int SIZE = 22;
     private static final int STEP = 20;
     private static final int HOTBAR_OFFSET = 98;
@@ -66,13 +65,12 @@ public final class ArmorHud {
         try {
             hotbarSprite = HudAccessor.vs$hotbarSprite();
         } catch (Throwable t) {
-
             hotbarSprite = null;
         }
 
         if (hotbarSprite != null) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, hotbarSprite, 182, 22, 0, 0, baseX, baseY, textureWidth - 3, SIZE, color);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, hotbarSprite, 182, 22, 182 - 3, 0, baseX + textureWidth - 3, baseY, 3, SIZE, color);
+            graphics.blitSprite(GuiPipeline.TEXTURED, hotbarSprite, 182, 22, 0, 0, baseX, baseY, textureWidth - 3, SIZE, color);
+            graphics.blitSprite(GuiPipeline.TEXTURED, hotbarSprite, 182, 22, 182 - 3, 0, baseX + textureWidth - 3, baseY, 3, SIZE, color);
         }
 
         for (int i = 0; i < armorItems.size(); i++) {

@@ -16,6 +16,11 @@ public class MixinParticleEngine {
     private void vs$blockParticles(ParticleOptions options, double x, double y, double z,
                                    double velocityX, double velocityY, double velocityZ,
                                    CallbackInfoReturnable<Particle> cir) {
+        if (VanillaSwitcherClient.shouldHideWeather() && options.getType() == ParticleTypes.RAIN) {
+            cir.setReturnValue(null);
+            return;
+        }
+
         if (VanillaSwitcherClient.shouldDisableParticles() && !vs$isUnsafeToBlock(options)) {
             cir.setReturnValue(null);
         }

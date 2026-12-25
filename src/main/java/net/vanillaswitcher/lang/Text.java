@@ -13,6 +13,7 @@ public enum Text {
 
     PARTICLES("Particles", "Частицы", "Партиклы"),
     NO_FOG("No Fog (all types)", "Туман (все типы)", "Туман (все типы)"),
+    WEATHER_BLOCKER("Weather Blocker", "Скрытие погоды", "Без погоды"),
     VIEW_BOBBING("View Bobbing", "Покачивание камеры", "Боббинг камеры"),
     DISTORTION_EFFECTS("Distortion Effects", "Эффекты искажения", "Эффекты искажения"),
     FOV_EFFECTS("FOV Effects", "Эффекты поля зрения", "ФОВ эффекты"),

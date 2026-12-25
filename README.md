@@ -1,6 +1,6 @@
 # Vanilla Switcher
 
-A client-side Fabric mod for **Minecraft 26.2** that switches your game between plain vanilla and a
+A client-side Fabric mod for **Minecraft 26.4** that switches your game between plain vanilla and a
 crystal-PvP visual preset with a single key.
 
 Everything it changes is a client-side rendering or option setting. It never touches gameplay,
@@ -15,6 +15,7 @@ While the mod is **on**:
 | **Particles** | Blocks particles from spawning, explosions included (vanilla's "Minimal" setting still shows those). Firework sparks are the one exception: vanilla crashes if they are blocked, so they stay visible. |
 | **No Fog** | Removes all fog: atmospheric, water, lava, powder snow, blindness and darkness. |
 | **Accessibility Settings** | Five separate switches: View Bobbing is turned off, and Distortion Effects, FOV Effects, Darkness Pulsing and Damage Tilt are set from their current value to 0%. Your own values come back when the preset is switched off. A switch that is off leaves that vanilla setting alone. All five are on by default. |
+| **Weather Blocker** | Hides falling rain and snow, plus rain splashes. Only your view changes: the weather still happens in the world and rain can still be heard. |
 | **Fire/Shield Offsets** | Lowers the first-person fire overlay and the shield. |
 | **Armor HUD** | Shows your worn armor next to the hotbar. It steps aside for the offhand slot and the attack indicator, and dims together with the hotbar when a menu is open. |
 | **Smooth Lighting Switch** | When on, activating the preset turns vanilla's "Smooth Lighting" off (sharper blocks for PvP), and deactivating turns it back on. When off, the mod never touches it. |
@@ -24,6 +25,11 @@ While the mod is **on**:
 | **Alert Toast** | Small on-screen message when the mode changes. |
 
 Every feature has its own on/off switch, so the preset does exactly what you want and nothing else.
+
+## On every launch
+
+View Bobbing is set back to on, and Distortion Effects, FOV Effects, Darkness Pulsing and Damage
+Tilt are set back to 100%. This happens whether or not the preset is used.
 
 ## Usage
 
@@ -41,7 +47,7 @@ Both binds work only while no menu is open.
 The settings are grouped into seven sections, each with a plain text header like the ones on
 vanilla's own Video Settings screen (e.g. "Display", "Quality & Performance"):
 
-1. **Visuals**: Particles, No Fog, Fire/Shield Offsets, Armor HUD, Smooth Lighting Switch - the
+1. **Visuals**: Particles, No Fog, Fire/Shield Offsets, Armor HUD, Smooth Lighting Switch, Weather Blocker - the
    short-labeled toggles sit two to a row, like vanilla's own Quality & Performance grid
 2. **Accessibility Settings**: View Bobbing, Distortion Effects, FOV Effects, Darkness Pulsing, Damage Tilt
 3. **Brightness**: Smooth Fullbright, Fullbright Strength, Brightness Transition
@@ -65,7 +71,7 @@ everything else takes effect immediately.
 
 ## Installation
 
-Requires Minecraft 26.2, [Fabric Loader](https://fabricmc.net/use/) 0.19.3 or newer and
+Requires Minecraft 26.4, [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer and
 [Fabric API](https://modrinth.com/mod/fabric-api).
 
 Put the mod jar into your `mods` folder.
@@ -78,7 +84,7 @@ Requires JDK 25.
 gradle build
 ```
 
-The jar is written to `build/libs/` (named like `vanillaswitcher-2.5.0+mc26.2.jar`).
+The jar is written to `build/libs/` (named like `vanillaswitcher-2.6.0+mc26.4.jar`).
 
 ## Credits
 
